@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <!-- ========================================
+         【區塊一：網頁基本設定】
+         搜尋關鍵字：【網頁基本設定】
+         用途：設定語言、編碼、手機畫面與網頁標題
+    ========================================= -->
+
+    <meta charset="UTF-8">
+
+    <!-- 讓手機版網頁依照裝置寬度顯示 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 瀏覽器分頁上顯示的名稱 -->
+    <title>個人消費半自動分析系統</title>
+
+
+    <!-- ========================================
+         【區塊二：載入 QR Code 掃描套件】
+         搜尋關鍵字：【掃描套件】
+         用途：提供相機與 QR Code 辨識功能
+         注意：只載入一次，且必須在 script.js 前載入
+    ========================================= -->
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+
+    <!-- ========================================
+         【區塊三：CSS 網頁外觀】
+         搜尋關鍵字：【CSS 外觀】
+         用途：控制背景、字體、間距、按鈕與視窗樣式
+    ========================================= -->
+
+    <style>
+
+        /* 【CSS 外觀】整個網頁的基本樣式 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 【CSS 標題】網頁主標題 */
+        h1 {
+            color: #333;
+        }
+
+
+        /* ========================================
+           【CSS 相機區域】
+           搜尋關鍵字：【CSS 相機區域】
+           用途：控制掃描區域的外框與寬度
+        ========================================= */
+
+        #scanner-container {
+            width: 100%;
+            max-width: 400px;
+
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+
+            box-sizing: border-box;
+        }
+
+        /* QR Code 掃描畫面 */
+        #reader {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        /* 開啟相機按鈕 */
+        #open-cam-btn {
+            padding: 12px 16px;
+            margin-bottom: 12px;
+
+            border: none;
+            border-radius: 8px;
+
+            background-color: #2ed573;
+            color: white;
+
+            font-size: 16px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        #open-cam-btn:active {
+            transform: scale(0.97);
+        }
+
+
+        /* ========================================
+           【CSS 結果視窗】
+           搜尋關鍵字：【CSS 結果視窗】
+           用途：掃描成功後顯示消費資訊與分類按鈕
+        ========================================= */
+
+        .modal-overlay {
+            display: none;
+
+            position: fixed;
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            background: rgba(0, 0, 0, 0.5);
+
+            justify-content: center;
+            align-items: center;
+
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 25px;
+
+            border-radius: 16px;
+            width: 85%;
+            max-width: 350px;
+
+            text-align: center;
+
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+
+            animation: popUp 0.3s ease-out;
+        }
+
+        /* 結果視窗出現時的動畫 */
+        @keyframes popUp {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+
+        /* ========================================
+           【CSS 分類按鈕】
+           搜尋關鍵字：【CSS 分類按鈕】
+           用途：控制四種消費分類的排版與顏色
+        ========================================= */
+
+        .category-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cate {
+            padding: 12px;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 16px;
+            font-weight: bold;
+
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-cate:active {
+            transform: scale(0.95);
+        }
+
+        /* 餐飲分類 */
+        .food {
+            background-color: #ff9f43;
+            color: white;
+        }
+
+        /* 交通分類 */
+        .traffic {
+            background-color: #54a0ff;
+            color: white;
+        }
+
+        /* 日用分類 */
+        .live {
+            background-color: #1dd1a1;
+            color: white;
+        }
+
+        /* 娛樂分類 */
+        .fun {
+            background-color: #9c88ff;
+            color: white;
+        }
+
+
+        /* ========================================
+           【CSS 歷史紀錄】
+           搜尋關鍵字：【CSS 歷史紀錄】
+           用途：控制已分類消費紀錄的顯示方式
+        ========================================= */
+
+        #history-box {
+            width: 100%;
+            max-width: 400px;
+
+            background: white;
+            padding: 15px;
+
+            border-radius: 12px;
+
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+            box-sizing: border-box;
+        }
+
+        /* 每一筆消費紀錄 */
+        .history-item {
+            padding: 10px 8px;
+
+            border-bottom: 1px solid #eee;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 12px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- ========================================
+         【區塊四：網頁主標題】
+         搜尋關鍵字：【網頁主標題】
+         用途：顯示記帳系統名稱
+    ========================================= -->
+
+    <h1>消費半自動記帳</h1>
+
+
+    <!-- ========================================
+         【區塊五：QR Code 掃描區】
+         搜尋關鍵字：【HTML 相機區域】
+         用途：放置相機按鈕與 QR Code 掃描畫面
+         注意：id="reader" 只能出現一次
+    ========================================= -->
+
+    <div id="scanner-container">
+
+        <h3>步驟 1：掃描二維碼</h3>
+
+        <!-- 點擊後由 script.js 啟動相機 -->
+        <button id="open-cam-btn" type="button">
+            📷 開啟相機掃描
+        </button>
+
+        <!-- 掃描套件會在這個區域顯示相機畫面 -->
+        <div id="reader"></div>
+
+    </div>
+
+
+    <!-- ========================================
+         【區塊六：消費歷史紀錄】
+         搜尋關鍵字：【HTML 歷史紀錄】
+         用途：顯示已完成分類的消費資料
+    ========================================= -->
+
+    <div id="history-box">
+
+        <h3>網站已分類資料</h3>
+
+        <!-- JavaScript 會把新的消費紀錄加入這裡 -->
+        <div id="history-list">
+
+            <!-- 尚無紀錄時顯示的提示 -->
+            <p id="empty-hint" style="color: #888; text-align: center;">
+                暫無資料，請先掃描記帳
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================
+         【區塊七：掃描結果視窗】
+         搜尋關鍵字：【HTML 結果視窗】
+         用途：掃描成功後顯示發票資訊
+         使用者選擇分類後，才加入歷史紀錄
+    ========================================= -->
+
+    <div class="modal-overlay" id="resultModal">
+
+        <div class="modal-box">
+
+            <h2 style="margin-top: 0; color: #2ed573;">
+                🎉 掃描成功！
+            </h2>
+
+            <!-- JavaScript 會在這裡顯示掃描結果 -->
+            <div
+                id="modal-info"
+                style="text-align: left; margin: 15px 0; line-height: 1.6;"
+            >
+                偵測到消費資訊...
+            </div>
+
+            <p style="font-weight: bold; color: #555;">
+                步驟 2：請點選此筆消費分類
+            </p>
+
+
+            <!-- ========================================
+                 【區塊八：消費分類按鈕】
+                 搜尋關鍵字：【HTML 分類按鈕】
+                 用途：讓使用者選擇消費類別
+                 data-category 的值會傳給 script.js
+            ========================================= -->
+
+            <div class="category-group">
+
+                <button
+                    class="btn-cate food"
+                    type="button"
+                    data-category="餐飲"
+                >
+                    🍔 餐飲
+                </button>
+
+                <button
+                    class="btn-cate traffic"
+                    type="button"
+                    data-category="交通"
+                >
+                    🚗 交通
+                </button>
+
+                <button
+                    class="btn-cate live"
+                    type="button"
+                    data-category="日用"
+                >
+                    🏠 日用
+                </button>
+
+                <button
+                    class="btn-cate fun"
+                    type="button"
+                    data-category="娛樂"
+                >
+                    🎬 娛樂
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================
+         【區塊九：載入 JavaScript】
+         搜尋關鍵字：【載入 script.js】
+         用途：控制相機、解析 QR Code、分類與紀錄
+         注意：必須放在 html5-qrcode 套件之後
+    ========================================= -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
