@@ -169,11 +169,8 @@ if (!Array.isArray(cameras) || cameras.length === 0) {
         // 設定掃描參數
         const config = {
             fps: 10,
-            qrbox: {
-                width: 250,
-                height: 250
-            },
-            aspectRatio: 1.0
+            
+          
         };
 
         // 啟動相機
