@@ -79,6 +79,49 @@
             overflow: hidden;
             border-radius: 8px;
         }
+        
+/* ========================================
+   【CSS 雙框定位輔助】
+   用途：協助使用者對準電子發票
+   注意：不限制實際掃描範圍
+======================================== */
+
+#scanner-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+/* 雙框定位區域 */
+#scan-guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 85%;
+    display: none;
+    justify-content: center;
+    gap: 12px;
+
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* 單個定位框 */
+.guide-box {
+    width: 45%;
+    aspect-ratio: 1 / 1;
+
+    border: 3px solid #2ed573;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+/* 相機畫面出現後才顯示雙框 */
+#scanner-wrapper:has(#reader video) #scan-guide {
+    display: flex;
+}
+
 
         /* 開啟相機按鈕 */
         #open-cam-btn {
