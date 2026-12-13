@@ -242,12 +242,7 @@ if (video && video.srcObject) {
     }
 }
 
-        console.log(
-            "【相機完整設定】",
-            settings
-        );
-    }
-}
+        
         // 啟動成功後隱藏相機按鈕
         const button =
             document.getElementById("open-cam-btn");
