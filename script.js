@@ -109,7 +109,7 @@ async function startScanner() {
     // 如果已經在掃描，就不再啟動一次
     if (
         html5QrcodeScanner &&
-        html5QrcodeScanner.isScanning()
+        html5QrcodeScanner.isScanning
     ) {
         console.warn("【啟動相機】相機已經在掃描");
         return;
@@ -184,7 +184,30 @@ if (!Array.isArray(cameras) || cameras.length === 0) {
         );
 
         console.log("【啟動相機】相機啟動成功");
+// 檢查相機實際運作的解析度
+const video = reader.querySelector("video");
 
+if (video && video.srcObject) {
+
+    const track =
+        video.srcObject.getVideoTracks()[0];
+
+    if (track) {
+        const settings = track.getSettings();
+
+        console.log(
+            "【相機解析度】",
+            settings.width,
+            "x",
+            settings.height
+        );
+
+        console.log(
+            "【相機完整設定】",
+            settings
+        );
+    }
+}
         // 啟動成功後隱藏相機按鈕
         const button =
             document.getElementById("open-cam-btn");
