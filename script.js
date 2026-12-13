@@ -184,23 +184,63 @@ if (!Array.isArray(cameras) || cameras.length === 0) {
         );
 
         console.log("【啟動相機】相機啟動成功");
-// 檢查相機實際運作的解析度
+   // =========================================
+// 【相機解析度與自動對焦】
+// =========================================
+
 const video = reader.querySelector("video");
 
 if (video && video.srcObject) {
 
-    const track =
-        video.srcObject.getVideoTracks()[0];
+    const track = video.srcObject.getVideoTracks()[0];
 
     if (track) {
+
+        // 取得相機目前設定
         const settings = track.getSettings();
 
+        // 取得相機支援功能
+        const capabilities = track.getCapabilities?.() || {};
+
+        // 檢查實際解析度
         console.log(
             "【相機解析度】",
             settings.width,
             "x",
             settings.height
         );
+
+        // 檢查支援的對焦模式
+        console.log(
+            "【支援對焦模式】",
+            capabilities.focusMode
+        );
+
+        // 啟用持續自動對焦
+        if (capabilities.focusMode?.includes("continuous")) {
+
+            try {
+                await track.applyConstraints({
+                    advanced: [
+                        { focusMode: "continuous" }
+                    ]
+                });
+
+            } catch (error) {
+                console.warn("【自動對焦】設定失敗", error);
+            }
+
+        } else {
+            console.warn("【自動對焦】無法透過瀏覽器設定");
+        }
+
+        // 確認目前實際對焦模式
+        console.log(
+            "【目前對焦模式】",
+            track.getSettings().focusMode
+        );
+    }
+}
 
         console.log(
             "【相機完整設定】",
