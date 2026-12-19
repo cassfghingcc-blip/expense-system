@@ -430,7 +430,7 @@ currentScanData = parsedData;
     try {
 
         // 掃描成功後停止相機
-        if (html5QrcodeScanner.isScanning()) {
+        if (html5QrcodeScanner.isScanning) {
             await html5QrcodeScanner.stop();
         }
 
