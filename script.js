@@ -545,6 +545,6 @@ savedInvoiceNumbers.add(currentScanData.invNum);
 currentScanData = {
     invNum: "",
     price: null
-};
+;
     );
 }
