@@ -536,15 +536,18 @@ savedInvoiceNumbers.add(currentScanData.invNum);
     // 允許下一張 QR Code 被處理
     isScanSuccessHandled = false;
 
+   
     console.log(
         "【儲存分類】已加入頁面紀錄：",
         currentScanData,
         "分類：",
         categoryName
-       // 清除本次掃描資料，避免重複儲存
-currentScanData = {
-    invNum: "",
-    price: null
-;
     );
+
+    // 清除本次掃描資料，避免重複儲存
+    currentScanData = {
+        invNum: "",
+        price: null
+    };
 }
+  
