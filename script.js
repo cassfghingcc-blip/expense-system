@@ -15,7 +15,8 @@ let html5QrcodeScanner = null;
 
 // 防止相機被重複啟動
 let isStartingScanner = false;
-
+// 保存已經儲存過的發票號碼
+const savedInvoiceNumbers = new Set();
 // 防止同一張 QR Code 被重複處理
 let isScanSuccessHandled = false;
 
@@ -283,44 +284,64 @@ if (!Array.isArray(cameras) || cameras.length === 0) {
     }
 }
 
+
 /* =========================================
    【功能四：解析電子發票 QR Code】
    搜尋：【解析發票】
-   用途：嘗試取得發票號碼
+   用途：驗證發票格式、取得發票號碼與金額
 ========================================= */
 
 function parseInvoiceQR(text) {
 
-    // 設定預設資料
-    const result = {
-        invNum: "未知條碼",
-        price: null
+    // 確認掃描資料為有效文字
+    if (typeof text !== "string") {
+        return null;
+    }
+
+    text = text.trim();
+
+    // 電子發票左側 QR Code 固定資料至少77字元
+    if (text.length < 77) {
+        return null;
+    }
+
+    // 驗證發票號碼、日期、隨機碼及金額欄位
+    const invoicePattern =
+        /^[A-Z]{2}\d{8}\d{7}\d{4}[0-9A-Fa-f]{16}/;
+
+    // 如果格式不符，直接拒絕
+    if (!invoicePattern.test(text)) {
+        console.warn("【解析發票】非有效發票格式");
+        return null;
+    }
+
+    // 取得發票號碼
+    const invNum = text.substring(0, 10);
+
+    // 取得發票日期
+    const invDate = text.substring(10, 17);
+
+    // 取得十六進位總金額
+    const priceHex = text.substring(29, 37);
+
+    // 將十六進位轉換成十進位
+    const price = parseInt(priceHex, 16);
+
+    // 確認金額是否有效
+    if (!Number.isFinite(price) || price < 0) {
+        return null;
+    }
+
+    console.log("【解析發票】發票號碼：", invNum);
+    console.log("【解析發票】發票日期：", invDate);
+    console.log("【解析發票】原始金額：", priceHex);
+    console.log("【解析發票】轉換金額：", price);
+
+    return {
+        invNum: invNum,
+        invDate: invDate,
+        price: price
     };
-
-    // 檢查掃描內容是否為有效文字
-    if (typeof text !== "string" || text.length === 0) {
-        return result;
-    }
-
-    // 嘗試從開頭取得兩個英文字母加八個數字
-    const invoiceMatch =
-        text.match(/^[A-Z]{2}\d{8}/);
-
-    if (invoiceMatch) {
-        result.invNum = invoiceMatch[0];
-    } else {
-        // 如果格式不符，先保留部分文字
-        result.invNum = text.substring(0, 20);
-    }
-
-    /*
-      注意：
-      目前只嘗試取得發票號碼。
-      尚未解析商品明細及實際金額。
-      不應自行猜測金額。
-    */
-
-    return result;
 }
 
 
@@ -346,9 +367,24 @@ async function onScanSuccess(decodedText, decodedResult) {
         return;
     }
 
-    // 將掃描文字交給解析函式
-    currentScanData = parseInvoiceQR(decodedText);
+    // 解析目前掃描到的資料
+const parsedData = parseInvoiceQR(decodedText);
 
+// 如果不是有效發票，忽略並繼續掃描
+if (!parsedData) {
+    isScanSuccessHandled = false;
+    return;
+}
+
+// 檢查發票是否已經儲存過
+if (savedInvoiceNumbers.has(parsedData.invNum)) {
+    console.warn("【掃描成功】此發票已經記錄過");
+    isScanSuccessHandled = false;
+    return;
+}
+
+// 確認資料正確後才保存
+currentScanData = parsedData;
     // 取得結果視窗及內容區域
     const modalInfo =
         document.getElementById("modal-info");
@@ -375,7 +411,7 @@ async function onScanSuccess(decodedText, decodedResult) {
     // 顯示金額狀態
     const priceLine = document.createElement("div");
     priceLine.textContent =
-        "💰 金額：尚未辨識，請確認後輸入";
+    "💰 金額：NT$ " + currentScanData.price;
 
     // 顯示部分原始掃描內容，方便測試
     const rawDataLine = document.createElement("div");
@@ -447,7 +483,11 @@ function saveCategory(categoryName) {
         console.warn("【儲存分類】目前沒有可儲存的資料");
         return;
     }
-
+// 再次檢查發票是否已經儲存
+if (savedInvoiceNumbers.has(currentScanData.invNum)) {
+    alert("這張發票已經記錄過了！");
+    return;
+}
     // 移除「目前沒有紀錄」的提示
     if (emptyHint) {
         emptyHint.remove();
@@ -478,7 +518,8 @@ function saveCategory(categoryName) {
 
     // 將新紀錄加入網頁
     historyList.appendChild(newItem);
-
+// 將發票號碼加入已儲存清單
+savedInvoiceNumbers.add(currentScanData.invNum);
     // 關閉結果視窗
     if (resultModal) {
         resultModal.style.display = "none";
@@ -500,5 +541,10 @@ function saveCategory(categoryName) {
         currentScanData,
         "分類：",
         categoryName
+       // 清除本次掃描資料，避免重複儲存
+currentScanData = {
+    invNum: "",
+    price: null
+};
     );
 }
