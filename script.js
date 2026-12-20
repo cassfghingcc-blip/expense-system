@@ -353,13 +353,16 @@ function parseInvoiceQR(text) {
 
 async function onScanSuccess(decodedText, decodedResult) {
 
+    // 【測試】確認 QR Code 是否成功辨識
+    console.log("【原始掃描資料】", decodedText);
+    alert("掃描成功！\n" + decodedText);
+
     // 避免同一筆資料重複處理
     if (isScanSuccessHandled) {
         return;
     }
 
     isScanSuccessHandled = true;
-
     // 確認掃描器存在
     if (!html5QrcodeScanner) {
         console.error("【掃描成功】掃描器不存在");
