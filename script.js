@@ -168,12 +168,15 @@ if (!Array.isArray(cameras) || cameras.length === 0) {
         }
 
         // 設定掃描參數
-        const config = {
-            fps: 10,
-            
-          
-        };
+       const config = {
+    fps: 10,
 
+    videoConstraints: {
+        deviceId: { exact: cameraId },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+    }
+};
               // 啟動相機
         await html5QrcodeScanner.start(
             cameraId,
