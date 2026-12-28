@@ -128,7 +128,7 @@ async function startScanner() {
             Html5QrcodeSupportedFormats.QR_CODE
         ],
         experimentalFeatures: {
-            useBarCodeDetectorIfSupported: true
+            useBarCodeDetectorIfSupported: false
         },
         verbose: true
     });
