@@ -133,7 +133,10 @@ async function startScanner() {
         verbose: true
     });
 }
-
+alert(
+    "原生辨識引擎支援：" +
+    ("BarcodeDetector" in window)
+);
         // 取得瀏覽器可使用的相機清單
         const cameras = await Html5Qrcode.getCameras();
 
