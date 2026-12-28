@@ -123,9 +123,16 @@ async function startScanner() {
 
         // 建立掃描器物件，只建立一次
         if (!html5QrcodeScanner) {
-            html5QrcodeScanner =
-                new Html5Qrcode("reader");
-        }
+    html5QrcodeScanner = new Html5Qrcode("reader", {
+        formatsToSupport: [
+            Html5QrcodeSupportedFormats.QR_CODE
+        ],
+        experimentalFeatures: {
+            useBarCodeDetectorIfSupported: true
+        },
+        verbose: true
+    });
+}
 
         // 取得瀏覽器可使用的相機清單
         const cameras = await Html5Qrcode.getCameras();
